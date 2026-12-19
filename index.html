@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shule ya Msingi Mwashiku - Igunga Tabora</title>
-  
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -17,6 +17,7 @@
 
   <!-- FIREBASE SDKs (Compat v9) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
   <style>
@@ -52,10 +53,10 @@
 
       <!-- LOGIN FORM -->
       <form id="loginForm" class="p-6 space-y-4">
-        <h2 class="text-lg font-bold text-slate-800 text-center border-b pb-2">Kuingia Mfumoni (Login)</h2>
+        <h2 class="text-lg font-bold text-slate-800 text-center border-b pb-2">Kuingia Mfumoni (Firebase Auth)</h2>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
-          <input type="text" id="loginUsername" required class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none transition" placeholder="Ingiza Username">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Barua Pepe ya Mwalimu (Email)</label>
+          <input type="email" id="loginEmail" required class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none transition" placeholder="mf. yohana@mwashiku.tz">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Nenosiri</label>
@@ -84,17 +85,13 @@
           <input type="text" id="regFullName" required class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-600" placeholder="Mf. Yohana Masalu">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Username (Bila nafasi au email)</label>
-          <input type="text" id="regUsername" required class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-600" placeholder="Mf. yohana">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Barua Pepe (Email)</label>
+          <input type="email" id="regEmail" required class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-600" placeholder="Mf. yohana@mwashiku.tz">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Security PIN (Tarakimu 4)</label>
-          <input type="number" id="regPin" required class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-600" placeholder="Mf. 1234">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nenosiri</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nenosiri (angalau herufi 6)</label>
           <div class="relative">
-            <input type="password" id="regPassword" required class="w-full pl-3 pr-10 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-600" placeholder="••••••••">
+            <input type="password" id="regPassword" minlength="6" required class="w-full pl-3 pr-10 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-600" placeholder="••••••••">
             <button type="button" onclick="togglePassword('regPassword', 'regEyeIcon')" class="absolute right-3 top-2.5 text-slate-500">
               <i id="regEyeIcon" class="fa-solid fa-eye text-sm"></i>
             </button>
@@ -105,26 +102,18 @@
           <span>KAMILISHA USAJILI</span>
         </button>
         <p class="text-center text-xs">
-          Tayari una akunti? <button type="button" onclick="switchAuthMode('login')" class="text-blue-700 font-bold hover:underline">Ingia hapa</button>
+          Tayari una akaunti? <button type="button" onclick="switchAuthMode('login')" class="text-blue-700 font-bold hover:underline">Ingia hapa</button>
         </p>
       </form>
 
       <!-- FORGOT PASSWORD -->
       <form id="forgotForm" class="p-6 space-y-4 hidden">
-        <h2 class="text-lg font-bold text-slate-800 text-center border-b pb-2">Badili Nenosiri</h2>
+        <h2 class="text-lg font-bold text-slate-800 text-center border-b pb-2">Tuma Kiungo cha Kubadili Nenosiri</h2>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
-          <input type="text" id="resetUsername" required class="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Ingiza username">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Barua Pepe Iliyosajiliwa</label>
+          <input type="email" id="resetEmail" required class="w-full px-3 py-2 text-sm border rounded-lg" placeholder="mf. yohana@mwashiku.tz">
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Security PIN</label>
-          <input type="number" id="resetPin" required class="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Ingiza PIN">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nenosiri Jipya</label>
-          <input type="password" id="resetNewPassword" required class="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Weka password mpya">
-        </div>
-        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg shadow-md transition">BADILI NENOSIRI</button>
+        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg shadow-md transition">TUMA KIUNGO (EMAIL)</button>
         <p class="text-center text-xs">
           Rudi kwenye <button type="button" onclick="switchAuthMode('login')" class="text-blue-700 font-bold hover:underline">Login</button>
         </p>
@@ -189,7 +178,6 @@
 
     <!-- VIEW 1: DASHBOARD HOME -->
     <main id="dashboardView" class="container mx-auto p-4 space-y-6">
-      <!-- CLASS-BY-CLASS PERFORMANCE TABLE CARD -->
       <section class="bg-white p-5 rounded-3xl shadow-xl border border-slate-200 space-y-3">
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900 border-b pb-2 flex items-center">
           <i class="fa-solid fa-table-cells mr-2 text-yellow-500"></i> Ufaulu wa Kila Darasa (Wastani na Madaraja)
@@ -209,7 +197,6 @@
         </div>
       </section>
 
-      <!-- STATS CARDS -->
       <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center space-x-4">
           <div class="w-12 h-12 bg-blue-50 text-blue-700 rounded-2xl flex items-center justify-center text-xl shadow-inner">
@@ -247,12 +234,11 @@
           </div>
           <div>
             <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Mfumo Status</p>
-            <h2 class="text-xs font-bold text-emerald-600">ONLINE & SECURE</h2>
+            <h2 class="text-xs font-bold text-emerald-600">AUTH PROTECTED</h2>
           </div>
         </div>
       </section>
 
-      <!-- MAIN MENU BUTTONS -->
       <section class="space-y-3">
         <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Menyu Kuu Za Mfumo</h3>
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -303,7 +289,6 @@
         <h2 class="text-sm font-bold text-slate-800 uppercase">Usajili wa Wanafunzi & Utafutaji</h2>
       </div>
 
-      <!-- SEARCH STUDENT PROFILE BOX -->
       <section class="bg-gradient-to-r from-blue-900 to-indigo-900 p-4 rounded-2xl text-white shadow-md space-y-3">
         <h3 class="text-xs font-bold uppercase tracking-wider flex items-center space-x-2">
           <i class="fa-solid fa-magnifying-glass text-yellow-400"></i>
@@ -315,7 +300,6 @@
         </div>
       </section>
 
-      <!-- STUDENT PROFILE RESULT MODAL/CONTAINER -->
       <div id="studentProfileContainer" class="hidden bg-white p-5 rounded-2xl border border-blue-200 shadow-md space-y-4">
         <div class="flex justify-between items-center border-b pb-3">
           <h3 class="text-sm font-bold text-blue-900 uppercase">Taarifa Kamili za Mwanafunzi</h3>
@@ -348,7 +332,6 @@
         </div>
       </div>
 
-      <!-- BULK UPLOAD -->
       <section class="bg-blue-50 border border-blue-200 p-4 rounded-2xl space-y-2">
         <h3 class="text-xs font-bold text-blue-900 uppercase flex items-center space-x-1">
           <i class="fa-solid fa-file-excel text-emerald-600"></i>
@@ -366,11 +349,9 @@
         </div>
       </section>
 
-      <!-- FORM: ADD/EDIT STUDENT -->
       <form id="addStudentForm" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
         <h3 id="formTitle" class="text-xs font-bold text-blue-900 uppercase border-b pb-2">Sajili Mwanafunzi Mpya</h3>
         <input type="hidden" id="editStudentId">
-        
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
             <label class="block font-semibold mb-1">Prem / Adm No</label>
@@ -381,7 +362,6 @@
             <input type="text" id="stuFullName" required class="w-full p-2.5 border rounded-xl focus:ring-1 focus:ring-blue-600" placeholder="JOHN YOHANA">
           </div>
         </div>
-
         <div class="grid grid-cols-3 gap-3 text-xs">
           <div>
             <label class="block font-semibold mb-1">Jinsia</label>
@@ -411,7 +391,6 @@
             </select>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-3 text-xs border-t pt-3">
           <div>
             <label class="block font-semibold mb-1">Jina la Mzazi/Mlezi</label>
@@ -422,7 +401,6 @@
             <input type="tel" id="stuParentPhone" required class="w-full p-2.5 border rounded-xl" placeholder="0764437443">
           </div>
         </div>
-
         <div class="flex gap-2 pt-2">
           <button type="submit" id="saveStudentBtn" class="flex-1 bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-blue-800 transition flex items-center justify-center space-x-1">
             <i class="fa-solid fa-plus-circle"></i>
@@ -434,7 +412,6 @@
         </div>
       </form>
 
-      <!-- STUDENT LIST TABLE -->
       <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div class="flex justify-between items-center border-b pb-2">
           <h3 class="text-xs font-bold text-slate-700 uppercase">Orodha ya Wanafunzi (Wamepangwa A-Z)</h3>
@@ -500,7 +477,6 @@
           </div>
         </div>
 
-        <!-- UPLOAD & CLEAR ACTIONS FOR SPECIFIC CLASS -->
         <div class="flex flex-wrap gap-2 justify-between items-center bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs">
           <span class="text-emerald-900 font-semibold">Pakia alama za CSV au futa alama za <b>darasa hili pekee</b> kama zimekosekana.</span>
           <div class="flex gap-2">
@@ -571,7 +547,6 @@
         </div>
       </div>
 
-      <!-- PERFORMANCE TREND ANALYSIS CARD -->
       <div id="trendAnalysisCard" class="hidden bg-indigo-50 border border-indigo-200 p-4 rounded-2xl text-xs space-y-1">
         <h4 class="font-bold text-indigo-950 uppercase"><i class="fa-solid fa-chart-line mr-1"></i> Mwenendo wa Ufaulu (Maendeleo ya Masomo):</h4>
         <p id="trendAnalysisText" class="text-slate-700 font-medium"></p>
@@ -595,7 +570,6 @@
           </table>
         </div>
 
-        <!-- BEST TEN & BOTTOM TEN SECTION -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
           <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl space-y-2">
             <h4 class="text-xs font-extrabold text-emerald-900 uppercase"><i class="fa-solid fa-trophy mr-1 text-yellow-500"></i> Kumi Bora (Best 10)</h4>
@@ -697,7 +671,6 @@
         <h2 class="text-sm font-bold text-red-900 uppercase">Usimamizi, Matengenezo & Logs</h2>
       </div>
 
-      <!-- MAINTENANCE MODE TOGGLE CARD -->
       <section class="bg-amber-50 border border-amber-200 p-5 rounded-2xl shadow-sm space-y-3">
         <h3 class="text-xs font-bold text-amber-900 uppercase border-b border-amber-200 pb-2 flex items-center">
           <i class="fa-solid fa-screwdriver-wrench mr-2 text-amber-600"></i> Hali ya Matengenezo (Maintenance Mode)
@@ -711,7 +684,6 @@
         </div>
       </section>
 
-      <!-- TEACHERS MANAGEMENT -->
       <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <h3 class="text-xs font-bold text-slate-700 uppercase border-b pb-2">Orodha ya Walimu Waliojisajili</h3>
         <div class="overflow-x-auto">
@@ -719,8 +691,8 @@
             <thead>
               <tr class="bg-slate-100 border-b text-slate-600">
                 <th class="p-2.5">Jina Kamili</th>
-                <th class="p-2.5">Username</th>
-                <th class="p-2.5 text-center">Kitendo</th>
+                <th class="p-2.5">Barua Pepe</th>
+                <th class="p-2.5">UID</th>
               </tr>
             </thead>
             <tbody id="teachersTableBody"></tbody>
@@ -728,7 +700,6 @@
         </div>
       </section>
 
-      <!-- AUDIT / ACTIVITY LOGS -->
       <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <h3 class="text-xs font-bold text-slate-700 uppercase border-b pb-2">Kumbukumbu za Shughuli (Audit Logs)</h3>
         <div class="overflow-x-auto">
@@ -749,7 +720,7 @@
 
   <script>
     /* ==========================================================
-     * 1. FIREBASE DATABASE CONFIGURATION & REALTIME SYNC
+     * 1. FIREBASE CONFIG (AUTH + REALTIME DATABASE)
      * ========================================================== */
     const firebaseConfig = {
       apiKey: "AIzaSyA5ao4-PCnwzmf3Q2FMHIF2JR4E15nRyWE",
@@ -765,6 +736,7 @@
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
+    const auth = firebase.auth();
     const db = firebase.database();
 
     let localStudents = [];
@@ -773,8 +745,8 @@
     let localLogs = [];
     let isMaintenanceActive = false;
     let activeUser = null;
+    let listenersAttached = false;
 
-    // HELPER FUNCTION: FIX PHONE NUMBER TO ALWAYS START WITH 0
     function fixPhoneNumber(phone) {
       if (!phone) return '';
       let p = String(phone).trim().replace(/\D/g, '');
@@ -784,75 +756,163 @@
       return p;
     }
 
-    db.ref('mwashiku_students').on('value', (snapshot) => {
-      const data = snapshot.val();
-      let rawStudents = data ? Object.values(data) : [];
-      localStudents = rawStudents.sort((a, b) => a.fullName.localeCompare(b.fullName));
-      refreshDashboardData();
-      if (!document.getElementById('studentsSection').classList.contains('hidden')) renderStudentTable();
-    });
+    function attachDbListeners() {
+      if (listenersAttached) return;
+      listenersAttached = true;
 
-    db.ref('mwashiku_marks').on('value', (snapshot) => {
-      localMarks = snapshot.val() || {};
-      refreshDashboardData();
-    });
+      db.ref('mwashiku_students').on('value', (snapshot) => {
+        const data = snapshot.val();
+        const rawStudents = data ? Object.values(data) : [];
+        localStudents = rawStudents.sort((a, b) => a.fullName.localeCompare(b.fullName));
+        refreshDashboardData();
+        if (!document.getElementById('studentsSection').classList.contains('hidden')) renderStudentTable();
+      });
 
-    db.ref('mwashiku_teachers').on('value', (snapshot) => {
-      const data = snapshot.val();
-      localTeachers = data ? Object.values(data) : [];
-      document.getElementById('cardTotalTeachers').innerText = localTeachers.length;
-      if (!document.getElementById('adminSection').classList.contains('hidden')) renderTeachersTable();
-    });
+      db.ref('mwashiku_marks').on('value', (snapshot) => {
+        localMarks = snapshot.val() || {};
+        refreshDashboardData();
+      });
 
-    db.ref('mwashiku_logs').on('value', (snapshot) => {
-      const data = snapshot.val();
-      localLogs = data ? Object.values(data) : [];
-      if (!document.getElementById('adminSection').classList.contains('hidden')) renderLogsTable();
-    });
+      db.ref('mwashiku_teachers').on('value', (snapshot) => {
+        const data = snapshot.val();
+        localTeachers = data ? Object.values(data) : [];
+        document.getElementById('cardTotalTeachers').innerText = localTeachers.length;
+        if (!document.getElementById('adminSection').classList.contains('hidden')) renderTeachersTable();
+      });
 
-    db.ref('mwashiku_settings/maintenance').on('value', (snapshot) => {
-      isMaintenanceActive = snapshot.val() || false;
-      const banner = document.getElementById('maintenanceBanner');
-      const btn = document.getElementById('toggleMaintenanceBtn');
-      const statusLbl = document.getElementById('maintenanceStatusLabel');
-      if (isMaintenanceActive) {
-        banner.classList.remove('hidden');
-        if (btn) {
-          btn.innerText = "Zima Matengenezo";
-          btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-md transition";
+      db.ref('mwashiku_logs').on('value', (snapshot) => {
+        const data = snapshot.val();
+        localLogs = data ? Object.values(data) : [];
+        if (!document.getElementById('adminSection').classList.contains('hidden')) renderLogsTable();
+      });
+
+      db.ref('mwashiku_settings/maintenance').on('value', (snapshot) => {
+        isMaintenanceActive = snapshot.val() || false;
+        const banner = document.getElementById('maintenanceBanner');
+        const btn = document.getElementById('toggleMaintenanceBtn');
+        const statusLbl = document.getElementById('maintenanceStatusLabel');
+        if (isMaintenanceActive) {
+          banner.classList.remove('hidden');
+          if (btn) {
+            btn.innerText = "Zima Matengenezo";
+            btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-md transition";
+          }
+          if (statusLbl) statusLbl.innerText = "Hali: IMEWASHWA (Maintenance Active)";
+        } else {
+          banner.classList.add('hidden');
+          if (btn) {
+            btn.innerText = "Washa Matengenezo";
+            btn.className = "bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-md transition";
+          }
+          if (statusLbl) statusLbl.innerText = "Hali: IMEZIMWA (Normal)";
         }
-        if (statusLbl) statusLbl.innerText = "Hali: IMEWASHWA (Maintenance Active)";
-      } else {
-        banner.classList.add('hidden');
-        if (btn) {
-          btn.innerText = "Washa Matengenezo";
-          btn.className = "bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-md transition";
-        }
-        if (statusLbl) statusLbl.innerText = "Hali: IMEZIMWA (Normal)";
-      }
-    });
+      });
+    }
 
     function logActivity(actionMessage) {
       if (!activeUser) return;
       const logId = 'LOG_' + Date.now();
-      const logData = {
-        timestamp: new Date().toLocaleString('sw-TZ'),
-        teacher: activeUser.fullName,
+      db.ref('mwashiku_logs/' + logId).set({
+        timestamp: new Date().toLocaleString('en-GB'),
+        teacher: activeUser.fullName || activeUser.email,
         action: actionMessage
-      };
-      db.ref('mwashiku_logs/' + logId).set(logData);
+      });
     }
 
     function toggleMaintenanceMode() {
       const newState = !isMaintenanceActive;
       db.ref('mwashiku_settings/maintenance').set(newState).then(() => {
-        logActivity(newState ? 'Amewasha Hali ya Matengenezo' : 'Amewasha Hali ya Kawaida');
+        logActivity(newState ? 'Amewasha Hali ya Matengenezo' : 'Amezima Hali ya Matengenezo');
         showToast(newState ? 'Hali ya matengenezo imewashwa.' : 'Hali ya matengenezo imezimwa.');
       });
     }
 
     /* ==========================================================
-     * 2. SUBJECTS & GRADING LOGIC
+     * 2. AUTHENTICATION (FIREBASE AUTH)
+     * ========================================================== */
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('regFullName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((cred) => {
+          const user = cred.user;
+          return user.updateProfile({ displayName: fullName }).then(() => {
+            return db.ref('mwashiku_teachers/' + user.uid).set({
+              uid: user.uid,
+              fullName,
+              email
+            });
+          });
+        })
+        .then(() => {
+          showAlert('Imefanikiwa!', 'Akaunti ya mwalimu imetengenezwa kwa usalama.', 'success');
+          this.reset();
+        })
+        .catch((err) => {
+          showAlert('Kosa la Usajili', err.message, 'error');
+        });
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          showToast('Karibu mfumoni!');
+        })
+        .catch((err) => {
+          showAlert('Kosa la Kuingia', err.message, 'error');
+        });
+    });
+
+    document.getElementById('forgotForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+      auth.sendPasswordResetEmail(email)
+        .then(() => {
+          showAlert('Imetumwa', 'Angalia barua pepe yako kupata kiungo cha kubadili nenosiri.', 'success');
+          this.reset();
+          switchAuthMode('login');
+        })
+        .catch((err) => {
+          showAlert('Kosa', err.message, 'error');
+        });
+    });
+
+    function logoutUser() {
+      if (activeUser) logActivity('Ametoka kwenye mfumo (Logged out)');
+      auth.signOut().then(() => {
+        showToast('Umetoka mfumoni.', 'info');
+      });
+    }
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        activeUser = {
+          uid: user.uid,
+          email: user.email,
+          fullName: user.displayName || user.email
+        };
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('appSection').classList.remove('hidden');
+        document.getElementById('activeUserBadge').innerHTML = `<i class="fa-solid fa-user-check text-emerald-400 mr-1"></i> ${activeUser.fullName}`;
+        attachDbListeners();
+        logActivity('Ameingia kwenye mfumo (Firebase Auth)');
+      } else {
+        activeUser = null;
+        document.getElementById('appSection').classList.add('hidden');
+        document.getElementById('authSection').classList.remove('hidden');
+        switchAuthMode('login');
+      }
+    });
+
+    /* ==========================================================
+     * 3. SUBJECTS, GRADING & UI HELPERS
      * ========================================================== */
     function getSubjectsForClass(className) {
       if (['AWALI', 'I', 'II'].includes(className)) {
@@ -942,87 +1002,16 @@
       document.getElementById(mode + 'Form').classList.remove('hidden');
     }
 
-    /* ==========================================================
-     * 3. AUTHENTICATION & TEACHER MANAGEMENT
-     * ========================================================== */
-    document.getElementById('registerForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const fullName = document.getElementById('regFullName').value.trim();
-      const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-      const pin = document.getElementById('regPin').value.trim();
-      const password = document.getElementById('regPassword').value;
-
-      if (!username) { showAlert('Kosa!', 'Username haitakiwi kuwa na nafasi au email.', 'error'); return; }
-      if (localTeachers.find(u => u.username === username)) { showAlert('Kosa!', 'Username hii ipo tayari.', 'error'); return; }
-
-      db.ref('mwashiku_teachers/' + username).set({ fullName, username, pin, password }, (error) => {
-        if (!error) {
-          showAlert('Imefanikiwa!', 'Usajili umekamilika! Ingia mfumoni.', 'success');
-          this.reset(); switchAuthMode('login');
-        } else {
-          showAlert('Kosa la Mtandao', error.message, 'error');
-        }
-      });
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
-      const password = document.getElementById('loginPassword').value;
-      const user = localTeachers.find(u => u.username === username && u.password === password);
-
-      if (user) {
-        localStorage.setItem('mwashiku_active_user', JSON.stringify(user));
-        activeUser = user;
-        logActivity('Ameingia kwenye mfumo (Logged in)');
-        showToast(`Karibu ${user.fullName}`);
-        initAppSession(user);
-      } else {
-        showAlert('Kosa!', 'Username au Password siyo sahihi.', 'error');
-      }
-    });
-
-    function logoutUser() {
-      if (activeUser) logActivity('Ametoka kwenye mfumo (Logged out)');
-      localStorage.removeItem('mwashiku_active_user');
-      activeUser = null;
-      document.getElementById('appSection').classList.add('hidden');
-      document.getElementById('authSection').classList.remove('hidden');
-      switchAuthMode('login'); showToast('Umetoka mfumoni.', 'info');
-    }
-
     function renderTeachersTable() {
       const tbody = document.getElementById('teachersTableBody');
       tbody.innerHTML = '';
       localTeachers.forEach(t => {
         tbody.innerHTML += `
           <tr class="border-b">
-            <td class="p-2.5 font-bold">${t.fullName}</td>
-            <td class="p-2.5 text-slate-600">${t.username}</td>
-            <td class="p-2.5 text-center">
-              <button onclick="deleteTeacher('${t.username}')" class="bg-red-100 text-red-700 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">
-                <i class="fa-solid fa-trash mr-1"></i> Futa
-              </button>
-            </td>
+            <td class="p-2.5 font-bold">${t.fullName || '-'}</td>
+            <td class="p-2.5 text-slate-600">${t.email || '-'}</td>
+            <td class="p-2.5 font-mono text-[10px] text-slate-400">${t.uid || '-'}</td>
           </tr>`;
-      });
-    }
-
-    function deleteTeacher(username) {
-      Swal.fire({
-        title: 'Una uhakika?',
-        text: `Mwalimu huyu (${username}) ataondolewa mfumoni.`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        confirmButtonText: 'Ndiyo, Futa'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          db.ref('mwashiku_teachers/' + username).remove().then(() => {
-            logActivity(`Amemfuta mwalimu (${username}) mfumoni`);
-            showToast('Mwalimu ameondolewa.', 'info');
-          });
-        }
       });
     }
 
@@ -1040,7 +1029,7 @@
     }
 
     /* ==========================================================
-     * 4. STUDENT REGISTRATION & SEARCH PROFILE
+     * 4. STUDENTS, MARKS, REPORTS, SMS & DASHBOARD
      * ========================================================== */
     document.getElementById('addStudentForm').addEventListener('submit', function(e) {
       e.preventDefault();
@@ -1048,8 +1037,7 @@
 
       const editId = document.getElementById('editStudentId').value;
       const admNo = document.getElementById('stuAdmNo').value.trim();
-      const rawPhone = document.getElementById('stuParentPhone').value.trim();
-      const parentPhone = fixPhoneNumber(rawPhone);
+      const parentPhone = fixPhoneNumber(document.getElementById('stuParentPhone').value.trim());
 
       if (!editId && localStudents.find(s => s.admNo === admNo)) {
         showAlert('Kosa la Usajili!', `Mwanafunzi mwenye Adm No (${admNo}) yupo tayari kwenye mfumo!`, 'error');
@@ -1059,35 +1047,31 @@
       const studentId = editId ? editId : 'STU_' + Date.now();
       const studentData = {
         id: studentId,
-        admNo: admNo,
+        admNo,
         fullName: document.getElementById('stuFullName').value.trim().toUpperCase(),
         gender: document.getElementById('stuGender').value,
         className: document.getElementById('stuClass').value,
         year: document.getElementById('stuYear').value,
         parentName: document.getElementById('stuParentName').value.trim(),
-        parentPhone: parentPhone
+        parentPhone
       };
 
-      db.ref('mwashiku_students/' + studentId).set(studentData, (error) => {
-        if (!error) {
-          logActivity(editId ? `Amebadilisha taarifa za ${studentData.fullName}` : `Amesajili mwanafunzi mpya (${studentData.fullName})`);
-          showToast(editId ? 'Taarifa zimebadilishwa!' : 'Mwanafunzi amesajiliwa!');
-          resetStudentForm(); renderStudentTable(); refreshDashboardData();
-        }
+      db.ref('mwashiku_students/' + studentId).set(studentData).then(() => {
+        logActivity(editId ? `Amebadilisha taarifa za ${studentData.fullName}` : `Amesajili mwanafunzi mpya (${studentData.fullName})`);
+        showToast(editId ? 'Taarifa zimebadilishwa!' : 'Mwanafunzi amesajiliwa!');
+        resetStudentForm();
       });
     });
 
     function searchStudentProfile() {
       const query = document.getElementById('searchStudentInput').value.trim().toUpperCase();
-      if (!query) { showAlert('Taarifa', 'Tafadhali ingiza Jina au Adm No ya mwanafunzi unayemtaka.', 'warning'); return; }
-
+      if (!query) { showAlert('Taarifa', 'Tafadhali ingiza Jina au Adm No.', 'warning'); return; }
       const student = localStudents.find(s => s.fullName.includes(query) || s.admNo.toUpperCase().includes(query));
       if (!student) {
-        showAlert('Haionekani', 'Hakuna mwanafunzi aliyepatikana kwa jina au namba hiyo.', 'error');
+        showAlert('Haionekani', 'Hakuna mwanafunzi aliyepatikana.', 'error');
         document.getElementById('studentProfileContainer').classList.add('hidden');
         return;
       }
-
       document.getElementById('profAdmNo').innerText = student.admNo;
       document.getElementById('profFullName').innerText = student.fullName;
       document.getElementById('profGender').innerText = student.gender;
@@ -1100,33 +1084,19 @@
       const subjects = getSubjectsForClass(student.className);
       const tbody = document.getElementById('profExamsBody');
       tbody.innerHTML = '';
-
       let foundExams = 0;
       exams.forEach(examType => {
-        const m = (localMarks[examType] && localMarks[examType][student.id]);
+        const m = localMarks[examType] && localMarks[examType][student.id];
         if (m) {
           foundExams++;
           let total = 0;
           subjects.forEach(sub => { total += Number(m[sub.key]) || 0; });
           const avg = Number((total / subjects.length).toFixed(1));
-          const grade = calculateGrade(avg, student.className);
-
-          tbody.innerHTML += `
-            <tr class="border-b">
-              <td class="p-2 border font-bold text-blue-900">${examType}</td>
-              <td class="p-2 border">${total}</td>
-              <td class="p-2 border">${avg}</td>
-              <td class="p-2 border font-bold">${grade}</td>
-            </tr>`;
+          tbody.innerHTML += `<tr class="border-b"><td class="p-2 border font-bold text-blue-900">${examType}</td><td class="p-2 border">${total}</td><td class="p-2 border">${avg}</td><td class="p-2 border font-bold">${calculateGrade(avg, student.className)}</td></tr>`;
         }
       });
-
-      if (foundExams === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-400">Hakuna alama za mitihani zilizowekwa kwa mwanafunzi huyu bado.</td></tr>`;
-      }
-
+      if (foundExams === 0) tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-400">Hakuna alama bado.</td></tr>`;
       document.getElementById('studentProfileContainer').classList.remove('hidden');
-      document.getElementById('studentProfileContainer').scrollIntoView();
     }
 
     function editStudent(id) {
@@ -1141,18 +1111,16 @@
       document.getElementById('stuYear').value = s.year;
       document.getElementById('stuParentName').value = s.parentName;
       document.getElementById('stuParentPhone').value = fixPhoneNumber(s.parentPhone);
-
       document.getElementById('formTitle').innerText = "Hariri Taarifa za Mwanafunzi";
       document.getElementById('saveStudentBtn').innerHTML = `<i class="fa-solid fa-pen-to-square mr-1"></i> UPDATE`;
       document.getElementById('cancelEditBtn').classList.remove('hidden');
-      document.getElementById('addStudentForm').scrollIntoView();
     }
 
     function resetStudentForm() {
       document.getElementById('addStudentForm').reset();
       document.getElementById('editStudentId').value = '';
       document.getElementById('formTitle').innerText = "Sajili Mwanafunzi Mpya";
-      document.getElementById('saveStudentBtn').innerHTML = `<i class="fa-solid fa-plus-circle mr-1"></i> HIFADHI`;
+      document.getElementById('saveStudentBtn').innerHTML = `<i class="fa-solid fa-plus-circle mr-1"></i> HIFADHI MWANAFUNZI`;
       document.getElementById('cancelEditBtn').classList.add('hidden');
     }
 
@@ -1161,16 +1129,15 @@
       const student = localStudents.find(s => s.id === id);
       Swal.fire({
         title: 'Una uhakika?',
-        text: "Mwanafunzi huyu atafutwa kwenye mfumo.",
+        text: 'Mwanafunzi huyu atafutwa kwenye mfumo.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         confirmButtonText: 'Ndiyo, Futa'
-      }).then((result) => {
-        if (result.isConfirmed) {
+      }).then((res) => {
+        if (res.isConfirmed) {
           db.ref('mwashiku_students/' + id).remove().then(() => {
             logActivity(`Amemfuta mwanafunzi: ${student ? student.fullName : id}`);
-            renderStudentTable(); refreshDashboardData();
             showToast('Mwanafunzi ameondolewa.', 'info');
           });
         }
@@ -1181,16 +1148,15 @@
       const tbody = document.getElementById('studentTableBody');
       tbody.innerHTML = localStudents.length === 0 ? `<tr><td colspan="5" class="text-center p-3 text-slate-400">Hakuna mwanafunzi aliyesajiliwa.</td></tr>` : '';
       localStudents.forEach(s => {
-        const formattedPhone = fixPhoneNumber(s.parentPhone);
         tbody.innerHTML += `
           <tr class="border-b hover:bg-slate-50">
             <td class="p-2.5 font-bold text-blue-900">${s.admNo}</td>
             <td class="p-2.5 font-semibold">${s.fullName}</td>
             <td class="p-2.5">${s.className}</td>
-            <td class="p-2.5">${formattedPhone}</td>
+            <td class="p-2.5">${fixPhoneNumber(s.parentPhone)}</td>
             <td class="p-2.5 text-center space-x-2">
-              <button onclick="editStudent('${s.id}')" class="text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
-              <button onclick="deleteStudent('${s.id}')" class="text-red-600 hover:text-red-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+              <button onclick="editStudent('${s.id}')" class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button onclick="deleteStudent('${s.id}')" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>`;
       });
@@ -1201,8 +1167,8 @@
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", "mwashiku_student_template.csv");
+      link.href = url;
+      link.download = "mwashiku_student_template.csv";
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
     }
 
@@ -1216,24 +1182,22 @@
         let count = 0; let skipped = 0;
         for (let i = 1; i < lines.length; i++) {
           const line = lines[i].trim();
-          if (line) {
-            const cols = line.split(',');
-            if (cols.length >= 7) {
-              const admNo = cols[0].trim();
-              if (localStudents.find(s => s.admNo === admNo)) { skipped++; continue; }
-              const id = 'STU_' + Date.now() + i;
-              const studentData = {
-                id, admNo,
-                fullName: cols[1].trim().toUpperCase(),
-                gender: cols[2].trim().toUpperCase(),
-                className: cols[3].trim().toUpperCase(),
-                year: cols[4].trim(),
-                parentName: cols[5].trim(),
-                parentPhone: fixPhoneNumber(cols[6].trim())
-              };
-              db.ref('mwashiku_students/' + id).set(studentData);
-              count++;
-            }
+          if (!line) continue;
+          const cols = line.split(',');
+          if (cols.length >= 7) {
+            const admNo = cols[0].trim();
+            if (localStudents.find(s => s.admNo === admNo)) { skipped++; continue; }
+            const id = 'STU_' + Date.now() + i;
+            db.ref('mwashiku_students/' + id).set({
+              id, admNo,
+              fullName: cols[1].trim().toUpperCase(),
+              gender: cols[2].trim().toUpperCase(),
+              className: cols[3].trim().toUpperCase(),
+              year: cols[4].trim(),
+              parentName: cols[5].trim(),
+              parentPhone: fixPhoneNumber(cols[6].trim())
+            });
+            count++;
           }
         }
         logActivity(`Amepakia wanafunzi ${count} kwa CSV`);
@@ -1242,38 +1206,31 @@
       reader.readAsText(file);
     }
 
-    /* ==========================================================
-     * 5. AUTO-PROMOTION SYSTEM
-     * ========================================================== */
     function autoPromoteStudents() {
       if (isMaintenanceActive) { showAlert('Imekatazwa', 'Mfumo upo kwenye matengenezo.', 'warning'); return; }
       const progression = { 'AWALI': 'I', 'I': 'II', 'II': 'III', 'III': 'IV', 'IV': 'V', 'V': 'VI', 'VI': 'VII', 'VII': 'GRADUATED' };
       Swal.fire({
         title: 'Pandisha Madarasa Kiotomatiki?',
-        text: "Wanafunzi wote watapandishwa darasa moja juu kuelekea mwaka mpya!",
+        text: 'Wanafunzi wote watapandishwa darasa moja juu.',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#f59e0b',
-        confirmButtonText: 'Ndiyo, Pandisha All'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          let updates = {};
+        confirmButtonText: 'Ndiyo, Pandisha'
+      }).then((res) => {
+        if (res.isConfirmed) {
+          const updates = {};
           localStudents.forEach(s => {
-            const nextClass = progression[s.className] || s.className;
-            updates[`mwashiku_students/${s.id}/className`] = nextClass;
+            updates[`mwashiku_students/${s.id}/className`] = progression[s.className] || s.className;
             updates[`mwashiku_students/${s.id}/year`] = '2026';
           });
           db.ref().update(updates).then(() => {
-            logActivity('Ameendesha mchakato wa Auto-Promotion ya madarasa');
-            showAlert('Imekamilika!', 'Wanafunzi wote wamepandishwa madarasa kikamilifu.', 'success');
+            logActivity('Ameendesha Auto-Promotion ya madarasa');
+            showAlert('Imekamilika!', 'Wanafunzi wamepandishwa madarasa.', 'success');
           });
         }
       });
     }
 
-    /* ==========================================================
-     * 6. MARKS ENTRY & CLASS-SPECIFIC CLEARING FEATURE
-     * ========================================================== */
     function loadStudentsForMarks() {
       const selectedClass = document.getElementById('marksClassFilter').value;
       const examType = document.getElementById('marksExamType').value;
@@ -1281,27 +1238,19 @@
       const thead = document.getElementById('marksTableHead');
       const tbody = document.getElementById('marksTableBody');
       thead.innerHTML = ''; tbody.innerHTML = '';
-
       if (!selectedClass) { container.classList.add('hidden'); return; }
-
       const students = localStudents.filter(s => s.className === selectedClass);
-      if (students.length === 0) {
-        showAlert('Taarifa', 'Hakuna wanafunzi kwenye darasa hili.');
-        container.classList.add('hidden'); return;
-      }
-
+      if (students.length === 0) { showAlert('Taarifa', 'Hakuna wanafunzi kwenye darasa hili.'); container.classList.add('hidden'); return; }
       const subjects = getSubjectsForClass(selectedClass);
       document.getElementById('subjectsInfoLabel').innerText = `Masomo: ${subjects.map(sub => sub.name).join(', ')}`;
-
       let headHTML = `<tr><th class="p-2 border">Mwanafunzi (A-Z)</th>`;
       subjects.forEach(sub => { headHTML += `<th class="p-2 border text-center">${sub.name}</th>`; });
       headHTML += `</tr>`; thead.innerHTML = headHTML;
-
       students.forEach(s => {
         const m = (localMarks[examType] && localMarks[examType][s.id]) || {};
         let rowHTML = `<tr class="border-b" data-stuid="${s.id}"><td class="p-2 font-bold">${s.fullName}</td>`;
         subjects.forEach(sub => {
-          let val = m[sub.key] !== undefined ? m[sub.key] : 0;
+          const val = m[sub.key] !== undefined ? m[sub.key] : 0;
           rowHTML += `<td class="p-1"><input type="number" class="w-16 p-1 border rounded text-center mark-input ${sub.key}" value="${val}"></td>`;
         });
         rowHTML += `</tr>`; tbody.innerHTML += rowHTML;
@@ -1312,20 +1261,15 @@
     function downloadMarksTemplate() {
       const selectedClass = document.getElementById('marksClassFilter').value;
       if (!selectedClass) { showAlert('Makosa', 'Chagua darasa kwanza.', 'warning'); return; }
-
       const students = localStudents.filter(s => s.className === selectedClass);
-      if (students.length === 0) { showAlert('Taarifa', 'Hakuna wanafunzi kwenye darasa hili.', 'info'); return; }
-
       const subjects = getSubjectsForClass(selectedClass);
-      let csvHeader = "StudentID,AdmNo,FullName," + subjects.map(sub => sub.key).join(",") + "\n";
-      let csvRows = students.map(s => `${s.id},${s.admNo},"${s.fullName}",` + subjects.map(() => "0").join(",")).join("\n");
-
-      const csvContent = csvHeader + csvRows;
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const csvHeader = "StudentID,AdmNo,FullName," + subjects.map(sub => sub.key).join(",") + "\n";
+      const csvRows = students.map(s => `${s.id},${s.admNo},"${s.fullName}",` + subjects.map(() => "0").join(",")).join("\n");
+      const blob = new Blob([csvHeader + csvRows], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `Smart_Marks_Template_Darasa_${selectedClass}.csv`);
+      link.href = url;
+      link.download = `Smart_Marks_Template_Darasa_${selectedClass}.csv`;
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
     }
 
@@ -1339,35 +1283,26 @@
         const lines = e.target.result.split('\n');
         if (lines.length < 2) return;
         const headers = lines[0].split(',').map(h => h.trim());
-
-        let allMarks = { ...localMarks };
+        const allMarks = { ...localMarks };
         if (!allMarks[examType]) allMarks[examType] = {};
-
         let acceptedCount = 0;
-
         for (let i = 1; i < lines.length; i++) {
           const line = lines[i].trim();
-          if (line) {
-            const cols = line.split(',');
-            const stuId = cols[0].trim();
-            const studentExists = localStudents.find(s => s.id === stuId || s.admNo === stuId);
-
-            if (studentExists) {
-              let targetId = studentExists.id;
-              let stuMarks = allMarks[examType][targetId] || {};
-              for (let j = 3; j < headers.length; j++) {
-                const subKey = headers[j];
-                stuMarks[subKey] = Number(cols[j]) || 0;
-              }
-              allMarks[examType][targetId] = stuMarks;
-              acceptedCount++;
+          if (!line) continue;
+          const cols = line.split(',');
+          const studentExists = localStudents.find(s => s.id === cols[0].trim() || s.admNo === cols[0].trim());
+          if (studentExists) {
+            const stuMarks = allMarks[examType][studentExists.id] || {};
+            for (let j = 3; j < headers.length; j++) {
+              stuMarks[headers[j]] = Number(cols[j]) || 0;
             }
+            allMarks[examType][studentExists.id] = stuMarks;
+            acceptedCount++;
           }
         }
-
         db.ref('mwashiku_marks').set(allMarks).then(() => {
-          logActivity(`Amepakia alama za CSV kwa mtihani wa (${examType})`);
-          showAlert('Imefanikiwa!', `Alama za wanafunzi ${acceptedCount} zimepakiwa kikamilifu.`, 'success');
+          logActivity(`Amepakia alama za CSV (${examType})`);
+          showAlert('Imefanikiwa!', `Alama za wanafunzi ${acceptedCount} zimepakiwa.`, 'success');
           loadStudentsForMarks();
         });
       };
@@ -1380,22 +1315,20 @@
       const examType = document.getElementById('marksExamType').value;
       const subjects = getSubjectsForClass(selectedClass);
       const rows = document.querySelectorAll('#marksTableBody tr');
-      let allMarks = { ...localMarks };
+      const allMarks = { ...localMarks };
       if (!allMarks[examType]) allMarks[examType] = {};
-
       rows.forEach(row => {
         const stuId = row.dataset.stuid;
-        let stuMarks = allMarks[examType][stuId] || {};
+        const stuMarks = allMarks[examType][stuId] || {};
         subjects.forEach(sub => {
           const input = row.querySelector(`.${sub.key}`);
           stuMarks[sub.key] = input ? Number(input.value) || 0 : 0;
         });
         allMarks[examType][stuId] = stuMarks;
       });
-
       db.ref('mwashiku_marks').set(allMarks).then(() => {
         logActivity(`Amehifadhi alama za Darasa la ${selectedClass} (${examType})`);
-        showToast('Alama zimehifadhiwa kwenye mtandao!');
+        showToast('Alama zimehifadhiwa!');
         refreshDashboardData();
       });
     }
@@ -1404,49 +1337,37 @@
       if (isMaintenanceActive) { showAlert('Imekatazwa', 'Mfumo upo kwenye matengenezo.', 'warning'); return; }
       const selectedClass = document.getElementById('marksClassFilter').value;
       const examType = document.getElementById('marksExamType').value;
-
-      if (!selectedClass) { showAlert('Taarifa', 'Chagua darasa kwanza kabla ya kufuta alama.', 'warning'); return; }
-
+      if (!selectedClass) { showAlert('Taarifa', 'Chagua darasa kwanza.', 'warning'); return; }
       Swal.fire({
         title: `Futa Alama za Darasa la ${selectedClass}?`,
-        text: `Alama za wanafunzi wa darasa hili pekee zitaondolewa kwenye mtihani wa (${examType}).`,
+        text: `Alama za darasa hili pekee zitaondolewa kwenye (${examType}).`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         confirmButtonText: 'Ndiyo, Futa'
-      }).then((result) => {
-        if (result.isConfirmed) {
+      }).then((res) => {
+        if (res.isConfirmed) {
           const classStudents = localStudents.filter(s => s.className === selectedClass);
-          let allMarks = { ...localMarks };
-          if (allMarks[examType]) {
-            classStudents.forEach(s => {
-              delete allMarks[examType][s.id];
-            });
-            db.ref(`mwashiku_marks/${examType}`).set(allMarks[examType]).then(() => {
-              logActivity(`Amefuta matokeo ya Darasa la ${selectedClass} kwa mtihani wa (${examType})`);
-              showAlert('Imefutwa', `Alama za Darasa la ${selectedClass} zimefutwa kikamilifu.`, 'success');
-              loadStudentsForMarks();
-            });
-          }
+          const examData = { ...(localMarks[examType] || {}) };
+          classStudents.forEach(s => delete examData[s.id]);
+          db.ref(`mwashiku_marks/${examType}`).set(examData).then(() => {
+            logActivity(`Amefuta matokeo ya Darasa la ${selectedClass} (${examType})`);
+            showAlert('Imefutwa', `Alama za Darasa la ${selectedClass} zimefutwa.`, 'success');
+            loadStudentsForMarks();
+          });
         }
       });
     }
 
-    /* ==========================================================
-     * 7. REPORTS, BEST/BOTTOM 10 & TREND ANALYSIS
-     * ========================================================== */
     function generateReportSummary() {
       const selectedClass = document.getElementById('reportClassFilter').value;
       const examType = document.getElementById('reportExamType').value;
       const container = document.getElementById('reportSummaryContainer');
       const tbody = document.getElementById('reportTableBody');
       tbody.innerHTML = '';
-
       if (!selectedClass) { container.classList.add('hidden'); document.getElementById('trendAnalysisCard').classList.add('hidden'); return; }
-
       const students = localStudents.filter(s => s.className === selectedClass);
       const subjects = getSubjectsForClass(selectedClass);
-
       let results = students.map(s => {
         const m = (localMarks[examType] && localMarks[examType][s.id]) || {};
         let total = 0;
@@ -1454,11 +1375,9 @@
         const avg = Number((total / subjects.length).toFixed(1));
         return { ...s, marks: m, total, avg, grade: calculateGrade(avg, selectedClass) };
       });
-
-      let sortedByMarks = [...results].sort((a, b) => b.total - a.total);
+      const sortedByMarks = [...results].sort((a, b) => b.total - a.total);
       results.sort((a, b) => a.fullName.localeCompare(b.fullName));
-
-      results.forEach((r) => {
+      results.forEach(r => {
         const rank = sortedByMarks.findIndex(item => item.id === r.id) + 1;
         tbody.innerHTML += `
           <tr class="border-b hover:bg-slate-50">
@@ -1472,33 +1391,15 @@
             </td>
           </tr>`;
       });
-
       const bestTenList = document.getElementById('bestTenList');
       const bottomTenList = document.getElementById('bottomTenList');
       bestTenList.innerHTML = ''; bottomTenList.innerHTML = '';
-
-      let top10 = sortedByMarks.slice(0, 10);
-      let bottom10 = [...sortedByMarks].reverse().slice(0, 10).reverse();
-
-      top10.forEach((item, index) => {
-        bestTenList.innerHTML += `<p><strong>${index + 1}.</strong> ${item.fullName} - Wastani: ${item.avg} (${item.grade})</p>`;
-      });
-      if(top10.length === 0) bestTenList.innerHTML = `<p class="text-slate-400">Hakuna kumbukumbu bado.</p>`;
-
-      bottom10.forEach((item, index) => {
-        bottomTenList.innerHTML += `<p><strong>${index + 1}.</strong> ${item.fullName} - Wastani: ${item.avg} (${item.grade})</p>`;
-      });
-      if(bottom10.length === 0) bottomTenList.innerHTML = `<p class="text-slate-400">Hakuna kumbukumbu bado.</p>`;
-
-      let classAvgSum = 0;
-      sortedByMarks.forEach(item => classAvgSum += item.avg);
-      let classOverallAvg = sortedByMarks.length > 0 ? (classAvgSum / sortedByMarks.length).toFixed(1) : 0;
-
-      const trendCard = document.getElementById('trendAnalysisCard');
-      const trendText = document.getElementById('trendAnalysisText');
-      trendText.innerHTML = `Wastani wa darasa hili ni <b>${classOverallAvg}</b>. Ufaulu unaendelea vizuri.`;
-      trendCard.classList.remove('hidden');
-
+      sortedByMarks.slice(0, 10).forEach((item, i) => bestTenList.innerHTML += `<p><strong>${i + 1}.</strong> ${item.fullName} - Wastani: ${item.avg} (${item.grade})</p>`);
+      [...sortedByMarks].reverse().slice(0, 10).reverse().forEach((item, i) => bottomTenList.innerHTML += `<p><strong>${i + 1}.</strong> ${item.fullName} - Wastani: ${item.avg} (${item.grade})</p>`);
+      const classAvgSum = sortedByMarks.reduce((acc, item) => acc + item.avg, 0);
+      const classOverallAvg = sortedByMarks.length > 0 ? (classAvgSum / sortedByMarks.length).toFixed(1) : 0;
+      document.getElementById('trendAnalysisText').innerHTML = `Wastani wa darasa hili ni <b>${classOverallAvg}</b>.`;
+      document.getElementById('trendAnalysisCard').classList.remove('hidden');
       container.classList.remove('hidden');
     }
 
@@ -1507,17 +1408,14 @@
       const student = localStudents.find(s => String(s.id) === String(stuId));
       const m = (localMarks[examType] && localMarks[examType][stuId]) || {};
       const subjects = getSubjectsForClass(student.className);
-
       let total = 0; let marksHtml = '';
       subjects.forEach(sub => {
-        let val = Number(m[sub.key]) || 0; total += val;
+        const val = Number(m[sub.key]) || 0; total += val;
         marksHtml += `<tr><td class="p-2.5 border">${sub.name}</td><td class="p-2.5 border">${val}</td><td class="p-2.5 border">${calculateGrade(val, student.className)}</td></tr>`;
       });
-
       const avg = (total / subjects.length).toFixed(1);
       const grade = calculateGrade(avg, student.className);
       const comments = getTeacherComments(grade);
-
       document.getElementById('cardStuName').innerText = student.fullName;
       document.getElementById('cardStuAdm').innerText = student.admNo;
       document.getElementById('cardStuClass').innerText = student.className;
@@ -1528,73 +1426,56 @@
       document.getElementById('cardGrade').innerText = grade;
       document.getElementById('cardTeacherComment').innerText = comments.teacher;
       document.getElementById('cardHeadmasterComment').innerText = comments.headmaster;
-
       document.getElementById('printableReportCard').classList.remove('hidden');
-      document.getElementById('printableReportCard').scrollIntoView();
     }
 
     function downloadResultsPDF() {
       const selectedClass = document.getElementById('reportClassFilter').value;
       const examType = document.getElementById('reportExamType').value;
       if (!selectedClass) { showAlert('Taarifa', 'Chagua darasa kwanza.', 'warning'); return; }
-
       const students = localStudents.filter(s => s.className === selectedClass);
       const subjects = getSubjectsForClass(selectedClass);
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-
       doc.setFontSize(14); doc.text("SHULE YA MSINGI MWASHIKU - IGUNGA TABORA", 14, 15);
-      doc.setFontSize(10); doc.text(`MATOKEO YA ${examType} - DARASA LA ${selectedClass} (A-Z)`, 14, 22);
-
-      let tableData = students.map((s, idx) => {
-        let m = (localMarks[examType] && localMarks[examType][s.id]) || {}; let tot = 0;
-        subjects.forEach(sub => tot += Number(m[sub.key]) || 0);
-        let av = (tot / subjects.length).toFixed(1);
+      doc.setFontSize(10); doc.text(`MATOKEO YA ${examType} - DARASA LA ${selectedClass}`, 14, 22);
+      const tableData = students.map((s, idx) => {
+        const m = (localMarks[examType] && localMarks[examType][s.id]) || {};
+        const tot = subjects.reduce((sum, sub) => sum + (Number(m[sub.key]) || 0), 0);
+        const av = (tot / subjects.length).toFixed(1);
         return [idx + 1, s.admNo, s.fullName, tot, av, calculateGrade(av, selectedClass)];
       });
-
-      doc.autoTable({ startY: 28, head: [['#', 'Adm No', 'Jina Kamili', 'Jumla', 'Wastani', 'Daraja']], body: tableData, theme: 'striped', headStyles: { fillColor: [30, 58, 138] } });
+      doc.autoTable({ startY: 28, head: [['#', 'Adm No', 'Jina Kamili', 'Jumla', 'Wastani', 'Daraja']], body: tableData });
       doc.save(`Matokeo_${examType}_Darasa_${selectedClass}.pdf`);
     }
 
-    /* ==========================================================
-     * 8. SMS SECTION WITH INTERACTIVE STEP-BY-STEP QUEUE (FIXED FREEZE)
-     * ========================================================== */
     function loadSmsPreview() {
       const cls = document.getElementById('smsClassFilter').value;
-      const examType = document.getElementById('smsExamType') ? document.getElementById('smsExamType').value : 'TERMINAL';
+      const examType = document.getElementById('smsExamType').value;
       const box = document.getElementById('smsPreviewBox');
       const list = document.getElementById('smsList');
       list.innerHTML = '';
       if (!cls) { box.classList.add('hidden'); return; }
-
       const students = localStudents.filter(s => s.className === cls);
       const subjects = getSubjectsForClass(cls);
-
-      let rankedStudents = students.map(s => {
+      const rankedStudents = students.map(s => {
         const m = (localMarks[examType] && localMarks[examType][s.id]) || {};
-        let total = 0;
-        subjects.forEach(sub => { total += Number(m[sub.key]) || 0; });
+        const total = subjects.reduce((sum, sub) => sum + (Number(m[sub.key]) || 0), 0);
         const avg = Number((total / subjects.length).toFixed(1));
         return { ...s, marks: m, total, avg, grade: calculateGrade(avg, cls) };
-      });
-      rankedStudents.sort((a, b) => b.total - a.total);
-
-      students.forEach((s) => {
-        const studentResult = rankedStudents.find(item => item.id === s.id);
+      }).sort((a, b) => b.total - a.total);
+      students.forEach(s => {
+        const res = rankedStudents.find(item => item.id === s.id);
         const rank = rankedStudents.findIndex(item => item.id === s.id) + 1;
-        const totalStudents = rankedStudents.length;
-        const comments = getTeacherComments(studentResult.grade);
+        const comments = getTeacherComments(res.grade);
         const parentPhone = fixPhoneNumber(s.parentPhone);
-
-        let subjectsText = subjects.map(sub => `${sub.name}: ${studentResult.marks[sub.key] || 0}`).join(', ');
-        let smsBody = `Matokeo ya ${s.fullName} (${examType}): ${subjectsText}. Jumla: ${studentResult.total}, Wastani: ${studentResult.avg}, Daraja: ${studentResult.grade}, Nafasi: ${rank}/${totalStudents}. Maoni: ${comments.teacher} Mwashiku Primary`;
-
+        const subjectsText = subjects.map(sub => `${sub.name}: ${res.marks[sub.key] || 0}`).join(', ');
+        const smsBody = `Matokeo ya ${s.fullName} (${examType}): ${subjectsText}. Jumla: ${res.total}, Wastani: ${res.avg}, Daraja: ${res.grade}, Nafasi: ${rank}/${rankedStudents.length}. Maoni: ${comments.teacher} Mwashiku Primary`;
         list.innerHTML += `
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-2 sms-item" data-phone="${parentPhone}" data-body="${encodeURIComponent(smsBody)}">
             <div class="flex justify-between font-bold text-blue-900 border-b pb-1">
               <span>Mzazi: ${s.parentName} (${parentPhone})</span>
-              <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Nafasi: ${rank}/${totalStudents}</span>
+              <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Nafasi: ${rank}/${rankedStudents.length}</span>
             </div>
             <p class="text-slate-700 leading-relaxed">${smsBody}</p>
             <a href="sms:${parentPhone}?body=${encodeURIComponent(smsBody)}" class="inline-block bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">
@@ -1607,109 +1488,66 @@
 
     function sendAllBulkSms() {
       const items = document.querySelectorAll('.sms-item');
-      if (items.length === 0) { showAlert('Taarifa', 'Hakuna SMS za kutuma kwa sasa. Chagua darasa kwanza.', 'warning'); return; }
-
+      if (items.length === 0) { showAlert('Taarifa', 'Hakuna SMS za kutuma.', 'warning'); return; }
       Swal.fire({
         title: 'Tuma SMS Zote kwa Mtiririko?',
-        text: `Hii itafungua ujumbe kwa wazazi ${items.length} mmoja baada ya mwingine kwa usalama bila kugandisha simu.`,
+        text: `Itafungua SMS kwa wazazi ${items.length} mmoja baada ya mwingine.`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#4f46e5',
         confirmButtonText: 'Anza Kutuma'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          let index = 0;
-          function processNextSms() {
-            if (index < items.length) {
-              const phone = items[index].dataset.phone;
-              const body = decodeURIComponent(items[index].dataset.body);
-              
-              // Open SMS app for current parent
-              window.location.href = `sms:${phone}?body=${encodeURIComponent(body)}`;
-              
-              index++;
-              if (index < items.length) {
-                setTimeout(() => {
-                  Swal.fire({
-                    title: `Imetumwa (${index}/${items.length})`,
-                    text: "Bonyeza 'Inayofuata' kuendelea kwa mzazi anayefuata.",
-                    icon: 'info',
-                    showCancelButton: true,
-                    confirmButtonText: 'Inayofuata ➡️',
-                    cancelButtonText: 'Sitisha',
-                    confirmButtonColor: '#4f46e5'
-                  }).then((res) => {
-                    if (res.isConfirmed) {
-                      processNextSms();
-                    }
-                  });
-                }, 500);
-              } else {
-                setTimeout(() => {
-                  showAlert('Imekamilika!', 'Umetuma ujumbe kwa wazazi wote wa darasa hili kikamilifu.', 'success');
-                }, 500);
-              }
-            }
+      }).then((res) => {
+        if (!res.isConfirmed) return;
+        let idx = 0;
+        function nextSms() {
+          if (idx >= items.length) { showAlert('Imekamilika!', 'SMS zote zimefunguliwa.', 'success'); return; }
+          const phone = items[idx].dataset.phone;
+          const body = decodeURIComponent(items[idx].dataset.body);
+          window.location.href = `sms:${phone}?body=${encodeURIComponent(body)}`;
+          idx++;
+          if (idx < items.length) {
+            setTimeout(() => {
+              Swal.fire({
+                title: `Imetumwa (${idx}/${items.length})`,
+                text: 'Bonyeza Inayofuata kuendelea.',
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Inayofuata ➡️'
+              }).then((r) => { if (r.isConfirmed) nextSms(); });
+            }, 500);
           }
-          processNextSms();
         }
+        nextSms();
       });
-    }
-
-    /* ==========================================================
-     * 9. DASHBOARD REFRESH & CLASS PERFORMANCE TABLE
-     * ========================================================== */
-    function initAppSession(user) {
-      document.getElementById('authSection').classList.add('hidden');
-      document.getElementById('appSection').classList.remove('hidden');
-      document.getElementById('activeUserBadge').innerHTML = `<i class="fa-solid fa-user-check text-emerald-400 mr-1"></i> ${user.fullName}`;
-      refreshDashboardData();
     }
 
     function refreshDashboardData() {
       document.getElementById('cardTotalStudents').innerText = localStudents.length;
-
-      let studentsWithResults = new Set();
+      const studentsWithResults = new Set();
       Object.keys(localMarks).forEach(exam => {
-        if (localMarks[exam]) {
-          Object.keys(localMarks[exam]).forEach(stuId => {
-            studentsWithResults.add(stuId);
-          });
-        }
+        if (localMarks[exam]) Object.keys(localMarks[exam]).forEach(stuId => studentsWithResults.add(stuId));
       });
       document.getElementById('cardTotalResults').innerText = studentsWithResults.size;
-
       const classTableBody = document.getElementById('classPerformanceTableBody');
       classTableBody.innerHTML = '';
-      const classesList = ['AWALI', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-
-      classesList.forEach(cls => {
+      ['AWALI', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'].forEach(cls => {
         const clsStudents = localStudents.filter(s => s.className === cls);
         const subjects = getSubjectsForClass(cls);
-        let scoredCount = 0;
-        let totalScoreSum = 0;
-
+        let scoredCount = 0; let totalScoreSum = 0;
         clsStudents.forEach(s => {
           let studentExamsAvg = 0; let countedExams = 0;
           ['WEEKLY-TEST', 'MID-TERM', 'TERMINAL', 'ANNUAL'].forEach(ex => {
-            const m = (localMarks[ex] && localMarks[ex][s.id]);
+            const m = localMarks[ex] && localMarks[ex][s.id];
             if (m) {
-              let subTot = 0;
-              subjects.forEach(sub => { subTot += Number(m[sub.key]) || 0; });
-              studentExamsAvg += (subTot / subjects.length);
+              const subTot = subjects.reduce((sum, sub) => sum + (Number(m[sub.key]) || 0), 0);
+              studentExamsAvg += subTot / subjects.length;
               countedExams++;
             }
           });
-
-          if (countedExams > 0) {
-            totalScoreSum += (studentExamsAvg / countedExams);
-            scoredCount++;
-          }
+          if (countedExams > 0) { totalScoreSum += studentExamsAvg / countedExams; scoredCount++; }
         });
-
-        let clsAvg = scoredCount > 0 ? (totalScoreSum / scoredCount).toFixed(1) : 0.0;
-        let clsGrade = scoredCount > 0 ? calculateGrade(clsAvg, cls) : '-';
-
+        const clsAvg = scoredCount > 0 ? (totalScoreSum / scoredCount).toFixed(1) : '0.0';
+        const clsGrade = scoredCount > 0 ? calculateGrade(clsAvg, cls) : '-';
         classTableBody.innerHTML += `
           <tr class="border-b">
             <td class="p-2.5 font-bold text-blue-900">Darasa la ${cls}</td>
@@ -1720,14 +1558,7 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      updateOnlineStatus();
-      const stored = localStorage.getItem('mwashiku_active_user');
-      if (stored) {
-        activeUser = JSON.parse(stored);
-        initAppSession(activeUser);
-      }
-    });
+    window.addEventListener('DOMContentLoaded', updateOnlineStatus);
   </script>
 </body>
 </html>
